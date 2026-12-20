@@ -21,7 +21,7 @@ jobs:
           ZIP_FILE="DFL27-Career-Vault-Shizuku-source.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
-            echo "Arquivo ZIP não encontrado!"
+            echo "ERRO: Arquivo ZIP não encontrado!"
             ls -la
             exit 1
           fi
@@ -35,10 +35,13 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Install Android SDK packages
         run: |
+          sdkmanager --licenses
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
@@ -50,6 +53,7 @@ jobs:
         run: |
           test -f settings.gradle.kts
           test -f app/build.gradle.kts
+          echo "Projeto Android encontrado."
 
       - name: Build APK
         run: gradle --no-daemon :app:assembleDebug
